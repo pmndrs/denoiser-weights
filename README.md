@@ -16,6 +16,9 @@ Plus the **23 original OIDN `.tza` weight files** (`models-v3+`, `tzas/`) — se
 [OIDN `.tza` weights](#oidn-tza-weights) — read directly by the runtimes that
 don't use ONNX (HF kernels, hand-written WGSL).
 
+Plus the **2 OIDN 3 (alpha) `.tza` weight files** (`models-v4+`, also in `tzas/`) — see
+[OIDN 3 (alpha) weights](#oidn-3-alpha-weights) — read by `denoiser/oidn3`.
+
 ## Serving / usage
 
 Files are committed as plain git blobs (no LFS) specifically so
@@ -41,6 +44,7 @@ its default. Never re-point an existing tag.
 | `models-v1` | OIDN weights as of upstream `RenderKit/oidn-weights` master 2026-06 (byte-identical since ~2.x), converted with `tools/onnx-convert`, opset 17, dynamic batch/H/W dims, final activation relu6 |
 | `models-v2` | `models-v1` **unchanged** + 20 aux split-graph artifacts (`*.tail.onnx` / `*.enc0.bin`) for the 10 cleanAux models. No model file changed — purely additive. |
 | `models-v3` | `models-v2` **unchanged** + `tzas/`: the 23 upstream OIDN `.tza` weight files (+ their Apache-2.0 `LICENSE.txt`). Purely additive. |
+| `models-v4` | `models-v3` **unchanged** + the 2 OIDN 3 (alpha) weight files in `tzas/` (`rtvsd_*`, `rtvtdu_*`), same Apache-2.0 license. Purely additive. |
 
 ## Aux split-graph artifacts
 
@@ -77,6 +81,23 @@ https://cdn.jsdelivr.net/gh/pmndrs/denoiser-weights@models-v3/tzas/rt_ldr_small.
 ```
 
 23 files, 0.6–5 MB each (48 MB total); a denoiser fetches exactly one.
+
+## OIDN 3 (alpha) weights
+
+`tzas/` also holds the two weight files of the Open Image Denoise 3 alpha, unmodified, from
+[`RenderKit/oidn-weights`](https://github.com/RenderKit/oidn-weights). They use version 3 of the
+`.tza` format (int8 tensors), so only `denoiser/oidn3` can read them:
+
+| file | filter | bytes | sha256 |
+|---|---|---:|---|
+| `rtvsd_col_alb_nrm_i8.tza` | spatial | 1851660 | `a0dc560f45f87058b53ec29e93d1a2ea6a36c150a1402788f332817a80ce0e4e` |
+| `rtvtdu_col_dsalb_nrm_rgh_z_mvzb_i8.tza` | temporal, with upscaling | 1823329 | `24d1eb050a86b5b0c35ccdeb5b7c317297415ff6c1d3cab93650a979c5211b1f` |
+
+```
+https://cdn.jsdelivr.net/gh/pmndrs/denoiser-weights@models-v4/tzas/rtvsd_col_alb_nrm_i8.tza
+```
+
+Upstream is an alpha: later OIDN 3 weights get a new tag, these files do not change.
 
 ## Regenerating
 
